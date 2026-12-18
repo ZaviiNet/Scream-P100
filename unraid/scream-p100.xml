@@ -1,34 +1,41 @@
 <?xml version="1.0"?>
 <Container version="2">
-  <Name>Scream-P100</Name>
-  <Repository>scream-p100:latest</Repository>
-  <Registry/>
+  <Name>scream-p100</Name>
+  <Repository>ghcr.io/zaviinet/scream-p100:latest</Repository>
+  <Registry>https://github.com/ZaviiNet/Scream-P100/pkgs/container/scream-p100</Registry>
   <Network>bridge</Network>
+  <ExtraNetworks/>
   <MyIP/>
+  <MyMAC/>
   <Shell>bash</Shell>
   <Privileged>false</Privileged>
-  <Support>https://github.com/Megla123/Scream-P100</Support>
-  <Project>https://github.com/Megla123/Scream-P100</Project>
-  <Overview>Scream P100: Qwen4-35B-A3B on two NVIDIA Tesla P100 16 GB cards, served through an OpenAI-compatible API on port 8080 (/v1). Requires Unraid's NVIDIA driver (Pascal-capable, 580 branch or older), both P100s passed through, Above 4G Decoding enabled in BIOS, and 64 GB+ system RAM. First start downloads about 37 GB into appdata (use a cache pool/appdata share, not the parity array).</Overview>
-  <Category>Machine Learning:</Category>
-  <Icon>https://raw.githubusercontent.com/Megla123/Scream-P100/main/docs/scream-p100-models-1208.jpg</Icon>
-  <WebUI>http://[IP]:[PORT:8099]/v1/models</WebUI>
-  <TemplateURL/>
+  <Support>https://github.com/ZaviiNet/Scream-P100/issues</Support>
+  <Project>https://github.com/ZaviiNet/Scream-P100</Project>
+  <ReadMe>https://github.com/ZaviiNet/Scream-P100/blob/main/docker/README.md</ReadMe>
+  <Overview>Scream P100 runs Qwen4-35B-A3B on two NVIDIA Tesla P100 16 GB cards with the q4e engine and serves an OpenAI-compatible API on port 8099 (/v1). Requires Unraid's NVIDIA driver with Pascal support (580 branch or older), both P100s passed through, Above 4G Decoding enabled in BIOS, and enough RAM for the engine (the default 262k one-chat profile currently uses about 30 GiB; the 768k four-chat profile needs about 40 GiB free). First start downloads about 37 GB into appdata; put appdata on an SSD cache pool.</Overview>
+  <Category>AI: Other:</Category>
+  <Icon>https://raw.githubusercontent.com/ZaviiNet/Scream-P100/main/docs/scream-p100-models-1208.jpg</Icon>
+  <WebUI>http://[IP]:[PORT:8099]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/ZaviiNet/Scream-P100/main/unraid/scream-p100.xml</TemplateURL>
   <ExtraParams>--runtime=nvidia --shm-size=2g</ExtraParams>
   <PostArgs/>
   <CPUset/>
-  <DateInstalled></DateInstalled>
-  <DonateText/>
+  <Memory/>
+  <DateInstalled>1797634280</DateInstalled>
+  <DonateText>Support the upstream Scream P100 author on Ko-fi</DonateText>
   <DonateLink>https://ko-fi.com/megla123</DonateLink>
-  <Requires>NVIDIA driver with Pascal (Tesla P100) support, two Tesla P100 16 GB GPUs, 64 GB RAM, 64 GB+ free for appdata</Requires>
-  <Config Name="API Port" Target="8080" Default="8099" Mode="tcp" Description="OpenAI-compatible API port (http://SERVER:PORT/v1)" Type="Port" Display="always" Required="true" Mask="false">8099</Config>
-  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/scream-p100" Mode="rw" Description="Model files (~37 GB), Strata server, run configs and logs. Prefer an appdata share on an SSD cache pool." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/scream-p100</Config>
-  <Config Name="NVIDIA_VISIBLE_DEVICES" Target="NVIDIA_VISIBLE_DEVICES" Default="all" Mode="" Description="GPUs exposed to the container. Use 'all' or the P100 GPU indices/UUIDs (e.g. 0,1)." Type="Variable" Display="always" Required="true" Mask="false">all</Config>
-  <Config Name="NVIDIA_DRIVER_CAPABILITIES" Target="NVIDIA_DRIVER_CAPABILITIES" Default="compute,utility" Mode="" Description="Needs compute for CUDA and utility for nvidia-smi." Type="Variable" Display="advanced" Required="false" Mask="false">compute,utility</Config>
-  <Config Name="SCREAM_QUANT" Target="SCREAM_QUANT" Default="q4_k_xl" Mode="" Description="Qwen4-35B-A3B weights: q4_k_xl (default), q5_k_xl, q3_k_xl, or abliterated." Type="Variable" Display="advanced" Required="false" Mask="false">q4_k_xl</Config>
-  <Config Name="SCREAM_PROFILE" Target="SCREAM_PROFILE" Default="profile-one.json" Mode="" Description="profile-one.json = one chat at a time (recommended with ~25 GiB free RAM; faster long reads); profile.json = four chats at once (needs ~40 GiB free RAM)." Type="Variable" Display="advanced" Required="false" Mask="false">profile-one.json</Config>
-  <Config Name="SCREAM_GPU" Target="SCREAM_GPU" Default="" Mode="" Description="Optional two card numbers as nvidia-smi shows them inside the container, e.g. 0,1. Leave empty to auto-detect two P100s." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
-  <Config Name="SCREAM_NO_PICTURES" Target="SCREAM_NO_PICTURES" Default="0" Mode="" Description="Set to 1 to skip the picture projector download (~0.9 GB) and the vision encoder build." Type="Variable" Display="advanced" Required="false" Mask="false">0</Config>
-  <Config Name="SCREAM_SKIP_SETUP" Target="SCREAM_SKIP_SETUP" Default="0" Mode="" Description="Set to 1 to skip setup.sh on every start and go straight to run.sh (after the first successful setup)." Type="Variable" Display="advanced" Required="false" Mask="false">0</Config>
-  <Config Name="HF_TOKEN" Target="HF_TOKEN" Default="" Mode="" Description="Optional Hugging Face token for model downloads." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Requires>Unraid NVIDIA driver plugin or built-in NVIDIA support with Pascal (Tesla P100) support, two Tesla P100 16 GB GPUs, 64 GB RAM recommended, about 40 GB free for /data. On Intel VT-d boards also set iommu=pt in the Unraid kernel command line.</Requires>
+  <Config Name="API Port" Target="8080" Default="8099" Mode="tcp" Description="Host port for the OpenAI-compatible API and built-in chat WebUI. The server listens on container port 8080. Open http://SERVER:PORT/v1 or http://SERVER:PORT/." Type="Port" Display="always" Required="true" Mask="false">8099</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/scream-p100" Mode="rw" Description="Persistent storage for the model files (~37 GB), Strata server, run profiles, tokenizer and logs. Use an SSD cache pool if possible." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/scream-p100</Config>
+  <Config Name="NVIDIA Visible Devices" Target="NVIDIA_VISIBLE_DEVICES" Default="all" Mode="" Description="GPUs exposed to the container. Use all, or the P100 indices or UUIDs, for example 0,1." Type="Variable" Display="always" Required="true" Mask="false">all</Config>
+  <Config Name="NVIDIA Driver Capabilities" Target="NVIDIA_DRIVER_CAPABILITIES" Default="compute,utility" Mode="" Description="compute is required for CUDA and utility provides nvidia-smi inside the container." Type="Variable" Display="always" Required="true" Mask="false">compute,utility</Config>
+  <Config Name="Profile" Target="SCREAM_PROFILE" Default="profile-one.json" Mode="" Description="profile-one.json serves one chat at a time and is recommended with about 25 GiB free RAM. profile.json serves four chats at once and needs about 40 GiB free RAM." Type="Variable" Display="always" Required="true" Mask="false">profile-one.json</Config>
+  <Config Name="Quantization" Target="SCREAM_QUANT" Default="q4_k_xl" Mode="" Description="Qwen4-35B-A3B weights: q4_k_xl (default), q5_k_xl, q3_k_xl or abliterated. Change the model download and rebuild profiles in /data if you switch quants." Type="Variable" Display="always" Required="false" Mask="false">q4_k_xl</Config>
+  <Config Name="Model" Target="SCREAM_MODEL" Default="qwen4_35b" Mode="" Description="Model preset handled by the container entrypoint. This image builds the q4e engine for qwen4_35b." Type="Variable" Display="advanced" Required="false" Mask="false">qwen4_35b</Config>
+  <Config Name="GPU Pair" Target="SCREAM_GPU" Default="" Mode="" Description="Optional two card numbers as nvidia-smi shows them inside the container, for example 0,1. Leave empty to auto-detect two P100s." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Models Directory" Target="SCREAM_MODELS_DIR" Default="" Mode="" Description="Optional alternate model directory inside or mapped into the container. Leave empty to use /data/models." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Disable Pictures" Target="SCREAM_NO_PICTURES" Default="0" Mode="" Description="Set to 1 to skip the vision projector download (~0.9 GB) and picture encoder build; text-only API." Type="Variable" Display="advanced" Required="false" Mask="false">0</Config>
+  <Config Name="Skip Setup Check" Target="SCREAM_SKIP_SETUP" Default="0" Mode="" Description="Set to 1 to skip the setup.sh check on every start after the first successful setup and launch run.sh directly." Type="Variable" Display="advanced" Required="false" Mask="false">0</Config>
+  <Config Name="Extra Run Args" Target="SCREAM_RUN_ARGS" Default="" Mode="" Description="Optional extra arguments appended to run.sh, for example --strata /data/strata-v0.2.9." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Hugging Face Token" Target="HF_TOKEN" Default="" Mode="" Description="Optional Hugging Face token for gated or rate-limited model downloads." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
 </Container>
