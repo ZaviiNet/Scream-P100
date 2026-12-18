@@ -1,0 +1,25 @@
+services:
+  scream-p100:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: ghcr.io/zaviinet/scream-p100:latest
+    container_name: scream-p100
+    restart: unless-stopped
+    runtime: nvidia
+    shm_size: 2gb
+    ports:
+      - "8099:8080"
+    volumes:
+      - /mnt/user/appdata/scream-p100:/data
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+      SCREAM_MODEL: qwen4_35b
+      SCREAM_QUANT: q4_k_xl
+      SCREAM_PROFILE: profile-one.json
+      SCREAM_GPU: ""
+      HF_TOKEN: ""
+    labels:
+      net.unraid.docker.icon: "https://raw.githubusercontent.com/Megla123/Scream-P100/main/docs/scream-p100-models-1208.jpg"
+      net.unraid.docker.webui: "http://[IP]:[PORT:8099]/"

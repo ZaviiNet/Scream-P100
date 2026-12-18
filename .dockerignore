@@ -1,0 +1,8 @@
+.git
+build
+build-32g
+build-q35
+third_party/llama.cpp
+engine-q4e/build
+__pycache__
+*.pyc
